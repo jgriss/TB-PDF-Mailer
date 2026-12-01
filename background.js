@@ -198,11 +198,15 @@ async function processDisplayedMessage(tab) {
     adaptedAttachments.push({ file: base64ToPdfFile(adapted.data, fileName), name: fileName });
   }
 
+  // Normalize to CRLF so line breaks in the configured text survive insertion
+  // into the HTML compose window as hard line breaks.
+  const body = String(config.body || "").replace(/\r?\n/g, "\r\n");
+
   await browser.compose.beginNew({
     to: [config.targetAddress.trim()],
     cc: [message.author],
     subject: config.subject || "",
-    body: config.body || "",
+    body: body,
     attachments: adaptedAttachments.map((a) => ({ file: a.file, name: a.name }))
   });
 
