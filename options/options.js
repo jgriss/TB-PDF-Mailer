@@ -3,12 +3,14 @@ const CONFIG_KEY = "config";
 const DEFAULT_CONFIG = {
   targetAddress: "",
   subject: "Adapted PDF",
+  body: "",
   saveDirectory: "pdf-mailer",
   command: ""
 };
 
 const targetAddressEl = document.getElementById("targetAddress");
 const subjectEl = document.getElementById("subject");
+const bodyEl = document.getElementById("body");
 const saveDirectoryEl = document.getElementById("saveDirectory");
 const commandEl = document.getElementById("command");
 const saveBtn = document.getElementById("saveBtn");
@@ -24,6 +26,7 @@ async function loadConfig() {
 function fillForm(config) {
   targetAddressEl.value = config.targetAddress || "";
   subjectEl.value = config.subject || "";
+  bodyEl.value = config.body || "";
   saveDirectoryEl.value = config.saveDirectory || "";
   commandEl.value = config.command || "";
 }
@@ -32,6 +35,7 @@ function collectConfig() {
   return {
     targetAddress: targetAddressEl.value.trim(),
     subject: subjectEl.value,
+    body: bodyEl.value,
     saveDirectory: saveDirectoryEl.value.trim(),
     command: commandEl.value
   };
@@ -56,6 +60,7 @@ async function init() {
 
 targetAddressEl.addEventListener("input", scheduleSave);
 subjectEl.addEventListener("input", scheduleSave);
+bodyEl.addEventListener("input", scheduleSave);
 saveDirectoryEl.addEventListener("input", scheduleSave);
 commandEl.addEventListener("input", scheduleSave);
 

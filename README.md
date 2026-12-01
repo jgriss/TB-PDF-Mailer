@@ -10,15 +10,18 @@ it:
 3. Runs the configurable command line tool on each saved PDF individually,
    using `{pdf}` as a placeholder for its input file path and `{out}` for the
    output file path.
-4. Opens a new email to a configurable address with a configurable subject,
-   with all adapted PDFs attached together.
+4. Opens a new email to a configurable address (the original sender is
+   CC'd) with a configurable subject and body text, with all adapted PDFs
+   attached together.
 
 ## Configuration
 
 Open Add-on Manager → PDF Mailer → Preferences and set:
 
-- **Target email address** — recipient of the new email.
+- **Target email address** — recipient of the new email (the sender of the
+  original email is added as CC automatically).
 - **Subject of the new email**.
+- **Text of the new email** — body text of the composed message.
 - **Save location** — subfolder of your Downloads folder for the PDF
   (default: `pdf-mailer`).
 - **Command line tool** — command executed on the saved PDF. Two

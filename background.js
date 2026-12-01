@@ -4,6 +4,7 @@ const NATIVE_HOST = "com.example.pdftool";
 const DEFAULT_CONFIG = {
   targetAddress: "",
   subject: "Adapted PDF",
+  body: "",
   saveDirectory: "pdf-mailer",
   command: ""
 };
@@ -199,7 +200,9 @@ async function processDisplayedMessage(tab) {
 
   await browser.compose.beginNew({
     to: [config.targetAddress.trim()],
+    cc: [message.author],
     subject: config.subject || "",
+    body: config.body || "",
     attachments: adaptedAttachments.map((a) => ({ file: a.file, name: a.name }))
   });
 
