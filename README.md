@@ -3,13 +3,15 @@
 A Thunderbird MailExtension that adds a button to the message reader. Clicking
 it:
 
-1. Checks that the displayed email contains **exactly one PDF attachment**
+1. Checks that the displayed email contains **at least one PDF attachment**
    (otherwise an error notification is shown and nothing else happens).
-2. Saves the PDF into a configurable folder inside your Downloads folder.
-3. Runs a configurable command line tool on the saved PDF, using `{pdf}` as a
-   placeholder for the PDF file path.
+2. Saves every PDF attachment into a configurable folder inside your
+   Downloads folder.
+3. Runs the configurable command line tool on each saved PDF individually,
+   using `{pdf}` as a placeholder for its input file path and `{out}` for the
+   output file path.
 4. Opens a new email to a configurable address with a configurable subject,
-   with the adapted PDF attached.
+   with all adapted PDFs attached together.
 
 ## Configuration
 

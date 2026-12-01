@@ -38,6 +38,17 @@ function sanitizeFileName(name) {
   return cleaned || "attachment.pdf";
 }
 
+function uniqueName(name, used) {
+  let candidate = name;
+  let i = 2;
+  while (used.has(candidate)) {
+    candidate = name.replace(/\.pdf$/i, "") + "-" + i + ".pdf";
+    i++;
+  }
+  used.add(candidate);
+  return candidate;
+}
+
 function isPdfAttachment(attachment) {
   const type = String(attachment.contentType || "").toLowerCase();
   const name = String(attachment.name || "").toLowerCase();
@@ -162,32 +173,41 @@ async function processDisplayedMessage(tab) {
 
   const attachments = (await browser.messages.listAttachments(message.id)) || [];
   const pdfs = attachments.filter(isPdfAttachment);
-  if (pdfs.length !== 1) {
-    throw new Error(
-      "This email does not contain exactly one PDF attachment (found " + pdfs.length + ")."
-    );
+  if (pdfs.length === 0) {
+    throw new Error("This email does not contain any PDF attachment.");
   }
-  const pdf = pdfs[0];
-  const fileName = sanitizeFileName(pdf.name);
 
   const config = await getConfig();
   if (!config.targetAddress || !config.targetAddress.trim()) {
     throw new Error("No target address configured. Open the add-on's options page to set one.");
   }
 
-  const file = await browser.messages.getAttachmentFile(message.id, pdf.partName);
-  const pdfPath = await savePdf(file, config, fileName);
-  const adapted = await runCommandOnPdf(config, pdfPath);
-  const adaptedFile = base64ToPdfFile(adapted.data, fileName);
+  const usedNames = new Set();
+  const adaptedAttachments = [];
+  for (const pdf of pdfs) {
+    const fileName = uniqueName(sanitizeFileName(pdf.name), usedNames);
+    const file = await browser.messages.getAttachmentFile(message.id, pdf.partName);
+    const pdfPath = await savePdf(file, config, fileName);
+    let adapted;
+    try {
+      adapted = await runCommandOnPdf(config, pdfPath);
+    } catch (e) {
+      throw new Error("Processing " + fileName + " failed: " + (e && e.message ? e.message : String(e)));
+    }
+    adaptedAttachments.push({ file: base64ToPdfFile(adapted.data, fileName), name: fileName });
+  }
 
   await browser.compose.beginNew({
     to: [config.targetAddress.trim()],
     subject: config.subject || "",
-    attachments: [{ file: adaptedFile, name: fileName }]
+    attachments: adaptedAttachments.map((a) => ({ file: a.file, name: a.name }))
   });
 
-  const source = adapted.used && adapted.used !== pdfPath ? " (from " + adapted.used + ")" : "";
-  await notify("PDF Mailer", "New email with the adapted PDF " + fileName + source + " opened for " + config.targetAddress.trim() + ".");
+  await notify(
+    "PDF Mailer",
+    "New email with " + adaptedAttachments.length + " adapted PDF" +
+      (adaptedAttachments.length === 1 ? "" : "s") + " opened for " + config.targetAddress.trim() + "."
+  );
 }
 
 browser.messageDisplayAction.onClicked.addListener(async (tab) => {
